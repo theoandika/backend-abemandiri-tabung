@@ -210,29 +210,29 @@ class TransactionManagementController extends Controller
                     }
                 }
                 // check if tube is not broken/expired
-                if (($transaction->transaction_type == 'out' || $transaction->transaction_type == 'sell') && !$tube->is_usable) {
-                    $errorBarcodes[] = [
-                        'barcode' => $barcode,
-                        'message' => 'Tabung rusak/afkir tidak dapat diproses'
-                    ];
-                    continue;
-                }
+                // if (($transaction->transaction_type == 'out' || $transaction->transaction_type == 'sell') && !$tube->is_usable) {
+                //     $errorBarcodes[] = [
+                //         'barcode' => $barcode,
+                //         'message' => 'Tabung rusak/afkir tidak dapat diproses'
+                //     ];
+                //     continue;
+                // }
                 // check if tube already out of site
-                if (($transaction->transaction_type == 'out' || $transaction->transaction_type == 'sell') && $tube->position != 'site') {
-                    $errorBarcodes[] = [
-                        'barcode' => $barcode,
-                        'message' => 'Tabung tidak dapat diproses. CODE: OUT-SITE'
-                    ];
-                    continue;
-                }
+                // if (($transaction->transaction_type == 'out' || $transaction->transaction_type == 'sell') && $tube->position != 'site') {
+                //     $errorBarcodes[] = [
+                //         'barcode' => $barcode,
+                //         'message' => 'Tabung tidak dapat diproses. CODE: OUT-SITE'
+                //     ];
+                //     continue;
+                // }
                 // check if tube already in site
-                if (($transaction->transaction_type == 'in' || $transaction->transaction_type == 'return') && $tube->position == 'site') {
-                    $errorBarcodes[] = [
-                        'barcode' => $barcode,
-                        'message' => 'Tabung tidak dapat diproses. CODE: IN-SITE'
-                    ];
-                    continue;
-                }
+                // if (($transaction->transaction_type == 'in' || $transaction->transaction_type == 'return') && $tube->position == 'site') {
+                //     $errorBarcodes[] = [
+                //         'barcode' => $barcode,
+                //         'message' => 'Tabung tidak dapat diproses. CODE: IN-SITE'
+                //     ];
+                //     continue;
+                // }
 
                 $tubeTransaction = new TubeTransaction;
                 $tubeTransaction->tube()->associate($tube);
