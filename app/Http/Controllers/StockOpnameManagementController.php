@@ -63,7 +63,7 @@ class StockOpnameManagementController extends Controller
         
         $site = Site::where('uid', $r->input('site'))
         ->when($user->level != 0, function ($q) use ($sites) {
-            $q->whereIn('site_id', $sites);
+            $q->whereIn('id', $sites);
         })->firstOrFail();
 
         try {
@@ -110,7 +110,7 @@ class StockOpnameManagementController extends Controller
 
         $site = Site::where('uid', $r->input('site'))
         ->when($user->level != 0, function ($q) use ($sites) {
-            $q->whereIn('site_id', $sites);
+            $q->whereIn('id', $sites);
         })->firstOrFail();
 
         DB::beginTransaction();

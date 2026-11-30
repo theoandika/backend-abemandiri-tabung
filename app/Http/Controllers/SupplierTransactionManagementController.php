@@ -121,7 +121,7 @@ class SupplierTransactionManagementController extends Controller
 
         $site = Site::where('uid', $r->input('site'))
         ->when($user->level != 0, function ($q) use ($sites) {
-            $q->whereIn('site_id', $sites);
+            $q->whereIn('id', $sites);
         })->first();
         if(!$site) {
             return Response::validation(['site' => __('validation.in')]);
