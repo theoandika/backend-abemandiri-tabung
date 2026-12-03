@@ -221,7 +221,7 @@ class DashboardController extends Controller
             ->where('tb.own', 1)
             ->where('tt.site_id', $site->id)
             ->when($status == 'empty' || $status == 'filled' || $status == 'broken' || $status == 'expired' || $status == 'display', function ($q) use ($status) {
-                $q->whereIn('tt.transaction_type', ['in', 'return', 'fixed'])
+                $q->whereIn('tt.transaction_type', ['in', 'return', 'fixed', 'filled'])
                 ->where('tt.tube_status', $status);
             })
             ->when($status == 'borrow', function ($q) {
