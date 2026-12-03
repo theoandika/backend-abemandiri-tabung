@@ -60,7 +60,7 @@ class DashboardController extends Controller
                     })
                     ->where('tb.own', 1)
                     ->where('tt.site_id', $site->id)
-                    ->whereIn('tt.transaction_type', ['in', 'return', 'fixed'])
+                    ->whereIn('tt.transaction_type', ['in', 'return', 'fixed', 'filled'])
                     ->whereIn('tt.tube_status', ['empty', 'filled', 'broken', 'expired', 'display'])
                     ->where('tc.tube_content_type_id', $contentType->id)
                     ->whereNotExists(function ($query) {
