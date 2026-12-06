@@ -60,26 +60,8 @@ class Tube extends Model
         return Attribute::make(
             get: function ($value, $attr) {
                 $lastTransaction = TubeTransaction::where('tube_id', $attr['id'])->latest('date')->latest('id')->first();
-                if ($lastTransaction?->transaction_type == 'out' && $lastTransaction?->locationable_type == null) {
-                    return 'transit';
-                } else if ($lastTransaction?->transaction_type == 'out' && $lastTransaction?->locationable_type == 'App\Models\Member') {
-                    return 'member';
-                } else if ($lastTransaction?->transaction_type == 'in' && $lastTransaction?->locationable_type == 'App\Models\Member') {
-                    return 'site';
-                } else if ($lastTransaction?->transaction_type == 'in' && $lastTransaction?->locationable_type == null) {
-                    return 'site';
-                } else if ($lastTransaction?->transaction_type == 'return' && $lastTransaction?->locationable_type == 'App\Models\Member') {
-                    return 'site';
-                } else if ($lastTransaction?->transaction_type == 'refill' && $lastTransaction?->locationable_type == 'App\Models\Supplier') {
-                    return 'supplier';
-                } else if ($lastTransaction?->transaction_type == 'filled' && $lastTransaction?->locationable_type == 'App\Models\Supplier') {
-                    return 'site';
-                } else if ($lastTransaction?->transaction_type == 'sell' && $lastTransaction?->locationable_type == 'App\Models\Member') {
-                    return 'member';
-                } else if ($lastTransaction?->transaction_type == 'fixing' && $lastTransaction?->locationable_type == 'App\Models\Supplier') {
-                    return 'supplier';
-                } else if ($lastTransaction?->transaction_type == 'fixed' && $lastTransaction?->locationable_type == 'App\Models\Supplier') {
-                    return 'site';
+                if ($lastTransaction) {
+                    return $lastTransaction->position;
                 } else {
                     return 'unknown';
                 }

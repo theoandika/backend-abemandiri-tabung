@@ -95,7 +95,7 @@ class SupplierTransactionManagementController extends Controller
             'site' => 'bail|required|exists:sites,uid',
             'supplier' => 'bail|required|exists:suppliers,uid',
             'date' => 'bail|required|date_format:Y-m-d H:i',
-            'transaction_type' => 'bail|required|in:refill,filled,fixing,fixed',
+            'transaction_type' => 'bail|required|in:refill,fixing,in',
             'tube_status' => 'bail|nullable|in:filled,empty,broken',
             'note' => 'bail|nullable|string|max:500',
             'barcodes' => 'bail|required|array|min:1',
@@ -113,7 +113,7 @@ class SupplierTransactionManagementController extends Controller
             'barcodes.*.required' => 'Masukkan barcode tabung'
         ]);
 
-        if ($r->input('transaction_type') == 'fixed') {
+        if ($r->input('transaction_type') == 'in') {
             if($r->isNotFilled('tube_status')) {
                 return Response::validation(['tube_status' => ['Tentukan status tabung']]);
             }
@@ -137,9 +137,8 @@ class SupplierTransactionManagementController extends Controller
             $transaction->transaction_type = $r->input('transaction_type');
             $transaction->tube_status = match ($r->input('transaction_type')) {
                 'refill' => 'empty',
-                'filled' => 'filled',
                 'fixing' => 'broken',
-                'fixed' => $r->input('tube_status')
+                'in' => $r->input('tube_status')
             };
             $transaction->note = $r->input('note');
             $transaction->save();
@@ -197,7 +196,7 @@ class SupplierTransactionManagementController extends Controller
                     continue;
                 }
                 // check if tube position should be in supplier
-                if (($transaction->transaction_type == 'filled' || $transaction->transaction_type == 'fixed') && $tube->position != 'supplier') {
+                if ($transaction->transaction_type == 'in' && $tube->position != 'supplier') {
                     $errorBarcodes[] = [
                         'barcode' => $barcode,
                         'message' => 'Tabung tidak dapat diproses. CODE: OUT-SUPPLIER'
@@ -213,9 +212,8 @@ class SupplierTransactionManagementController extends Controller
                 $tubeTransaction->transaction_type = $r->input('transaction_type');
                 $tubeTransaction->tube_status = match ($r->input('transaction_type')) {
                     'refill' => 'empty',
-                    'filled' => 'filled',
                     'fixing' => 'broken',
-                    'fixed' => $r->input('tube_status')
+                    'in' => $r->input('tube_status')
                 };
                 $tubeTransaction->save();
 
