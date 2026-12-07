@@ -172,37 +172,37 @@ class SupplierTransactionManagementController extends Controller
                     continue;
                 }
                 // check if tube is not broken/expired while trying to refill
-                if ($transaction->transaction_type == 'refill' && !$tube->is_usable) {
-                    $errorBarcodes[] = [
-                        'barcode' => $barcode,
-                        'message' => 'Tabung rusak/afkir tidak dapat diproses'
-                    ];
-                    continue;
-                }
+                // if ($transaction->transaction_type == 'refill' && !$tube->is_usable) {
+                //     $errorBarcodes[] = [
+                //         'barcode' => $barcode,
+                //         'message' => 'Tabung rusak/afkir tidak dapat diproses'
+                //     ];
+                //     continue;
+                // }
                 // check if tube is in the same site as transaction
-                if (($transaction->transaction_type == 'refill' || $transaction->transaction_type == 'fixing') && $tube->site?->id !== $site->id) {
-                    $errorBarcodes[] = [
-                        'barcode' => $barcode,
-                        'message' => 'Tabung tidak ditemukan'
-                    ];
-                    continue;
-                }
+                // if (($transaction->transaction_type == 'refill' || $transaction->transaction_type == 'fixing') && $tube->site?->id !== $site->id) {
+                //     $errorBarcodes[] = [
+                //         'barcode' => $barcode,
+                //         'message' => 'Tabung tidak ditemukan'
+                //     ];
+                //     continue;
+                // }
                 // check tube position should be in site
-                if (($transaction->transaction_type == 'refill' || $transaction->transaction_type == 'fixing') && $tube->position != 'site') {
-                    $errorBarcodes[] = [
-                        'barcode' => $barcode,
-                        'message' => 'Tabung tidak dapat diproses. CODE: OUT-SITE'
-                    ];
-                    continue;
-                }
+                // if (($transaction->transaction_type == 'refill' || $transaction->transaction_type == 'fixing') && $tube->position != 'site') {
+                //     $errorBarcodes[] = [
+                //         'barcode' => $barcode,
+                //         'message' => 'Tabung tidak dapat diproses. CODE: OUT-SITE'
+                //     ];
+                //     continue;
+                // }
                 // check if tube position should be in supplier
-                if ($transaction->transaction_type == 'in' && $tube->position != 'supplier') {
-                    $errorBarcodes[] = [
-                        'barcode' => $barcode,
-                        'message' => 'Tabung tidak dapat diproses. CODE: OUT-SUPPLIER'
-                    ];
-                    continue;
-                }
+                // if ($transaction->transaction_type == 'in' && $tube->position != 'supplier') {
+                //     $errorBarcodes[] = [
+                //         'barcode' => $barcode,
+                //         'message' => 'Tabung tidak dapat diproses. CODE: OUT-SUPPLIER'
+                //     ];
+                //     continue;
+                // }
 
                 $tubeTransaction = new TubeTransaction;
                 $tubeTransaction->tube()->associate($tube);

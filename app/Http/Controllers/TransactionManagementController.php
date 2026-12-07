@@ -184,13 +184,13 @@ class TransactionManagementController extends Controller
                     continue;
                 }
                 // check if tube is in the same site as transaction for out and sell transaction type
-                if (($transaction->transaction_type == 'out' || $transaction->transaction_type == 'sell') && $tube->site?->id !== $transaction->site_id) {
-                    $errorBarcodes[] = [
-                        'barcode' => $barcode,
-                        'message' => 'Tabung tidak ditemukan'
-                    ];
-                    continue;
-                }
+                // if (($transaction->transaction_type == 'out' || $transaction->transaction_type == 'sell') && $tube->site?->id !== $transaction->site_id) {
+                //     $errorBarcodes[] = [
+                //         'barcode' => $barcode,
+                //         'message' => 'Tabung tidak ditemukan'
+                //     ];
+                //     continue;
+                // }
                 // check tube already sold
                 if ($transaction->transaction_type == 'sell' && !$tube->own) {
                     $errorBarcodes[] = [
