@@ -139,12 +139,16 @@ class Tube extends Model
                 if (!$this->own) {
                     if ($lastTransaction?->transaction_type == 'out' && $lastTransaction?->locationable_type == null) {
                         return 'TRANSIT';
-                    } else if ($lastTransaction?->transaction_type == 'out' && $lastTransaction?->locationable_type == 'App\Models\Member') {
-                        return 'DI MEMBER';
-                    } else if ($lastTransaction?->transaction_type == 'in' && $lastTransaction?->locationable_type == 'App\Models\Member') {
+                    } else if ($lastTransaction?->transaction_type == 'out') {
+                        if ($lastTransaction?->locationable_type == 'App\Models\Member') {
+                            return 'DI MEMBER';
+                        } else if ($lastTransaction?->locationable_type == 'App\Models\Supplier') {
+                            return 'DI SUPPLIER';
+                        }
+                    } else if ($lastTransaction?->transaction_type == 'in') {
                         return 'DI CABANG';
-                    } else if ($lastTransaction?->transaction_type == 'in' && $lastTransaction?->locationable_type == null) {
-                        return 'DI CABANG';
+                    } else if ($lastTransaction?->transaction_type == 'retur') {
+                        return 'DI SUPPLIER';
                     } else if ($lastTransaction?->transaction_type == 'return' && $lastTransaction?->locationable_type == 'App\Models\Member') {
                         return 'DI CABANG';
                     } else if ($lastTransaction?->transaction_type == 'refill' && $lastTransaction?->locationable_type == 'App\Models\Supplier') {
@@ -163,9 +167,11 @@ class Tube extends Model
                 } else {
                     if ($lastTransaction?->transaction_type == 'out' && $lastTransaction?->locationable_type == null) {
                         return 'TRANSIT';
-                    } else if ($lastTransaction?->transaction_type == 'out' && $lastTransaction?->locationable_type == 'App\Models\Member') {
+                    } else if ($lastTransaction?->transaction_type == 'out') {
                         return 'DI PINJAM';
-                    } else if ($lastTransaction?->transaction_type == 'in' && $lastTransaction?->locationable_type == 'App\Models\Member') {
+                    } else if ($lastTransaction?->transaction_type == 'retur') {
+                        return 'RETUR KE SUPPLIER';
+                    } else if ($lastTransaction?->transaction_type == 'in') {
                         switch ($lastTransaction?->tube_status) {
                             case 'empty':
                                 return 'STOK TOKO KOSONG';
@@ -180,22 +186,7 @@ class Tube extends Model
                             default:
                                 return 'DI CABANG';
                         }
-                    } else if ($lastTransaction?->transaction_type == 'in' && $lastTransaction?->locationable_type == null) {
-                        switch ($lastTransaction?->tube_status) {
-                            case 'empty':
-                                return 'STOK TOKO KOSONG';
-                            case 'filled':
-                                return 'STOK TOKO ISI';
-                            case 'broken':
-                                return 'STOK TOKO BERMASALAH';
-                            case 'expired':
-                                return 'STOK TOKO AFKIR';
-                            case 'display':
-                                return 'STOK TOKO PAJANGAN';
-                            default:
-                                return 'DI CABANG';
-                        }
-                    } else if ($lastTransaction?->transaction_type == 'return' && $lastTransaction?->locationable_type == 'App\Models\Member') {
+                    } else if ($lastTransaction?->transaction_type == 'return') {
                         switch ($lastTransaction?->tube_status) {
                             case 'empty':
                                 return 'STOK TOKO KOSONG';

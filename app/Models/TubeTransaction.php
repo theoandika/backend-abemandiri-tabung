@@ -94,6 +94,8 @@ class TubeTransaction extends Model
                     return 'supplier';
                 } else if ($attr['transaction_type'] == 'fixed') {
                     return 'site';
+                } else if ($attr['transaction_type'] == 'retur') {
+                    return 'supplier';
                 } else {
                     return 'unknown';
                 }
@@ -136,6 +138,9 @@ class TubeTransaction extends Model
                 } else if ($attr['transaction_type'] == 'fixed') {
                     $site = Site::where('id', $attr['site_id'])->first();
                     return $site->name;
+                } else if ($attr['transaction_type'] == 'retur') {
+                    $supplier = Supplier::where('id', $attr['locationable_id'])->first();
+                    return $supplier?->code.' - '.$supplier?->name;
                 } else {
                     return 'Tidak diketahui';
                 }
