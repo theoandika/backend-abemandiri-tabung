@@ -200,15 +200,15 @@ class TransactionManagementController extends Controller
                     continue;
                 }
                 // check if tube is sold but trying to distribute to another member
-                if ($r->filled('member')) {
-                    if ($transaction->transaction_type == 'out' && $tube->second_owner != null && $tube->second_owner != $member) {
-                        $errorBarcodes[] = [
-                            'barcode' => $barcode,
-                            'message' => "Tabung sudah terjual kepada {$tube->second_owner->code}-{$tube->second_owner->name}"
-                        ];
-                        continue;
-                    }
-                }
+                // if ($r->filled('member')) {
+                //     if ($transaction->transaction_type == 'out' && $tube->second_owner != null && $tube->second_owner != $member) {
+                //         $errorBarcodes[] = [
+                //             'barcode' => $barcode,
+                //             'message' => "Tabung sudah terjual kepada {$tube->second_owner->code}-{$tube->second_owner->name}"
+                //         ];
+                //         continue;
+                //     }
+                // }
                 // check if tube is not broken/expired
                 // if (($transaction->transaction_type == 'out' || $transaction->transaction_type == 'sell') && !$tube->is_usable) {
                 //     $errorBarcodes[] = [
