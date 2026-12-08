@@ -31,14 +31,14 @@ class Tube extends Model
     protected function barcode(): Attribute
     {
         return Attribute::make(
-            get: fn ($value, $attr) => TubeBarcode::where('tube_id', $attr['id'])->latest()->first()?->barcode ?? null
+            get: fn ($value, $attr) => TubeBarcode::where('tube_id', $attr['id'])->orderByDesc('created_at')->orderByDesc('id')->first()?->barcode ?? null
         );
     }
 
     protected function tubeContent(): Attribute
     {
         return Attribute::make(
-            get: fn ($value, $attr) => TubeContent::where('tube_id', $attr['id'])->latest()->first()?->tubeContentType?->name ?? null
+            get: fn ($value, $attr) => TubeContent::where('tube_id', $attr['id'])->orderByDesc('created_at')->orderByDesc('id')->first()?->tubeContentType?->name ?? null
         );
     }
 
