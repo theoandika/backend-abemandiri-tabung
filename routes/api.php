@@ -124,7 +124,12 @@ Route::prefix('v1')->group(function () {
             Route::post('export', [TransactionManagementController::class, 'export'])->middleware('permission:view-transaction')->name('transaction.export');
             Route::prefix('{uid}')->group(function () {
                 Route::get('/', [TransactionManagementController::class, 'detail'])->middleware('permission:view-transaction')->name('transaction.detail');
+                Route::post('/', [TransactionManagementController::class, 'update'])->middleware('permission:update-transaction')->name('transaction.update');
+                Route::post('add-item', [TransactionManagementController::class, 'addItem'])->middleware('permission:update-transaction')->name('transaction.add-item');
                 Route::delete('/', [TransactionManagementController::class, 'delete'])->middleware('permission:delete-transaction')->name('transaction.delete');
+                Route::prefix('{tubeUid}')->group(function () {
+                    Route::delete('/', [TransactionManagementController::class, 'deleteItem'])->middleware('permission:update-transaction')->name('transaction.delete-item');
+                });
             });
         });
         Route::prefix('supplier-transactions')->group(function () {
