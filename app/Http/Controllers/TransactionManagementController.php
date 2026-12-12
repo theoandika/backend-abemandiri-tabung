@@ -428,6 +428,15 @@ class TransactionManagementController extends Controller
                 //     continue;
                 // }
 
+                // check if tube already in transaction
+                if ($transaction->transactionItems()->whereRelation('tube', 'id', $tube->id)->exists()) {
+                    $errorBarcodes[] = [
+                        'barcode' => $barcode,
+                        'message' => 'Tabung sudah ada'
+                    ];
+                    continue;
+                }
+
                 $tubeTransaction = new TubeTransaction;
                 $tubeTransaction->tube()->associate($tube);
                 $tubeTransaction->site()->associate($site);
