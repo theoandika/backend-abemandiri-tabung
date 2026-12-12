@@ -342,7 +342,7 @@ class TransactionManagementController extends Controller
             'barcodes.*' => 'bail|required|string',
         ], [
             'barcodes.required' => 'Input tidak sesuai',
-            'barcodes.min' => 'Input tidak sesuai',
+            'barcodes.min' => 'Masukkan barcode tabung',
         ]);
 
         $transaction = Transaction::where('uid', $uid)->firstOrFail();
