@@ -45,6 +45,7 @@ class Permission {
         ['scope' => 'Transaksi Supplier'],
         ['name' => 'Lihat Transaksi', 'key' => 'view-supplier-transaction'],
         ['name' => 'Tambah Transaksi', 'key' => 'create-supplier-transaction'],
+        ['name' => 'Ubah Transaksi', 'key' => 'update-supplier-transaction'],
         ['name' => 'Hapus Transaksi', 'key' => 'delete-supplier-transaction'],
 
         ['scope' => 'Jaminan'],

@@ -235,6 +235,188 @@ class SupplierTransactionManagementController extends Controller
         }
     }
 
+    public function update(Request $r, string $uid)
+    {
+        $user = $r->user();
+        $sites = $user->userSites->pluck('site_id');
+        $transaction = SupplierTransaction::where('uid', $uid)
+        ->when($user->level != 0, function ($q) use ($sites) {
+            $q->whereIn('site_id', $sites);
+        })
+        ->firstOrFail();
+
+        $r->validate([
+            'site' => 'bail|required|exists:sites,uid',
+            'supplier' => 'bail|required|exists:suppliers,uid',
+            'date' => 'bail|required|date_format:Y-m-d H:i',
+            'transaction_type' => 'bail|required|in:refill,fixing,in',
+            'tube_status' => 'bail|nullable|in:filled,empty,broken',
+            'note' => 'bail|nullable|string|max:500',
+        ], [
+            'site.required' => 'Tentukan cabang',
+            'supplier.required' => 'Tentukan supplier',
+            'date.required' => 'Masukkan tanggal transaksi',
+            'date.date_format' => 'Format tanggal tidak valid',
+            'date.before' => 'Tanggal tidak valid',
+            'transaction_type.required' => 'Tentukan jenis transaksi',
+            'note.max' => 'Catatan maksimal 500 karakter',
+        ]);
+
+        if ($r->input('transaction_type') == 'in') {
+            if($r->isNotFilled('tube_status')) {
+                return Response::validation(['tube_status' => ['Tentukan status tabung']]);
+            }
+        }
+
+        $site = Site::where('uid', $r->input('site'))
+        ->when($user->level != 0, function ($q) use ($sites) {
+            $q->whereIn('id', $sites);
+        })->first();
+        if(!$site) {
+            return Response::validation(['site' => __('validation.in')]);
+        }
+
+        try {
+            $supplier = Supplier::where('uid', $r->input('supplier'))->first();
+            $transaction->site()->associate($site);
+            $transaction->supplier()->associate($supplier);
+            $transaction->date = $r->input('date');
+            $transaction->transaction_type = $r->input('transaction_type');
+            $transaction->tube_status = match ($r->input('transaction_type')) {
+                'refill' => 'empty',
+                'fixing' => 'broken',
+                'in' => $r->input('tube_status')
+            };
+            $transaction->note = $r->input('note');
+            $transaction->save();
+            foreach ($transaction->supplierTransactionItems as $transactionItem) {
+                $tubeTransaction = $transactionItem->tubeTransaction;
+                $tubeTransaction->date = $r->input('date');
+                $tubeTransaction->site()->associate($site);
+                $tubeTransaction->locationable()->associate($supplier);
+                $tubeTransaction->transaction_type = $r->input('transaction_type');
+                $tubeTransaction->tube_status = match ($r->input('transaction_type')) {
+                    'refill' => 'empty',
+                    'fixing' => 'broken',
+                    'in' => $r->input('tube_status')
+                };
+                $tubeTransaction->save();
+            }
+        } catch (\Throwable $th) {
+            DB::rollBack();
+            return Response::internalError($th->getMessage());
+        }
+    }
+
+    public function addItem(Request $r, string $uid)
+    {
+        $r->validate([
+            'barcodes' => 'bail|required|array|min:1',
+            'barcodes.*' => 'bail|required|string',
+        ], [
+            'barcodes.required' => 'Input tidak sesuai',
+            'barcodes.min' => 'Masukkan barcode tabung',
+        ]);
+
+        $transaction = SupplierTransaction::where('uid', $uid)->firstOrFail();
+        DB::beginTransaction();
+        try {
+            $errorBarcodes = [];
+            foreach ($r->input('barcodes') as $barcode) {
+                $tubeBarcode = TubeBarcode::where('barcode', $barcode)->first();
+                // check barcode exists
+                if (!$tubeBarcode) {
+                    $errorBarcodes[] = [
+                        'barcode' => $barcode,
+                        'message' => 'Tabung tidak ditemukan'
+                    ];
+                    continue;
+                }
+                $tube = $tubeBarcode->tube;
+                // check active tube
+                if (!$tube->active) {
+                    $errorBarcodes[] = [
+                        'barcode' => $barcode,
+                        'message' => 'Tabung tidak aktif'
+                    ];
+                    continue;
+                }
+                // check if barcode has change
+                if ($tube->barcode != $tubeBarcode->barcode) {
+                    $errorBarcodes[] = [
+                        'barcode' => $barcode,
+                        'message' => 'Kode barcode telah berubah'
+                    ];
+                    continue;
+                }
+                // check if tube is not broken/expired while trying to refill
+                // if ($transaction->transaction_type == 'refill' && !$tube->is_usable) {
+                //     $errorBarcodes[] = [
+                //         'barcode' => $barcode,
+                //         'message' => 'Tabung rusak/afkir tidak dapat diproses'
+                //     ];
+                //     continue;
+                // }
+                // check if tube is in the same site as transaction
+                // if (($transaction->transaction_type == 'refill' || $transaction->transaction_type == 'fixing') && $tube->site?->id !== $site->id) {
+                //     $errorBarcodes[] = [
+                //         'barcode' => $barcode,
+                //         'message' => 'Tabung tidak ditemukan'
+                //     ];
+                //     continue;
+                // }
+                // check tube position should be in site
+                // if (($transaction->transaction_type == 'refill' || $transaction->transaction_type == 'fixing') && $tube->position != 'site') {
+                //     $errorBarcodes[] = [
+                //         'barcode' => $barcode,
+                //         'message' => 'Tabung tidak dapat diproses. CODE: OUT-SITE'
+                //     ];
+                //     continue;
+                // }
+                // check if tube position should be in supplier
+                // if ($transaction->transaction_type == 'in' && $tube->position != 'supplier') {
+                //     $errorBarcodes[] = [
+                //         'barcode' => $barcode,
+                //         'message' => 'Tabung tidak dapat diproses. CODE: OUT-SUPPLIER'
+                //     ];
+                //     continue;
+                // }
+
+                // check if tube already in transaction
+                if ($transaction->supplierTransactionItems()->whereRelation('tube', 'id', $tube->id)->exists()) {
+                    $errorBarcodes[] = [
+                        'barcode' => $barcode,
+                        'message' => 'Tabung sudah ada'
+                    ];
+                    continue;
+                }
+
+                $tubeTransaction = new TubeTransaction;
+                $tubeTransaction->tube()->associate($tube);
+                $tubeTransaction->site()->associate($transaction->site);
+                $tubeTransaction->locationable()->associate($transaction->supplier);
+                $tubeTransaction->date = $transaction->date;
+                $tubeTransaction->transaction_type = $transaction->transaction_type;
+                $tubeTransaction->tube_status = $transaction->tube_status;
+                $tubeTransaction->save();
+
+                $transactionItem = new SupplierTransactionItem;
+                $transactionItem->supplierTransaction()->associate($transaction);
+                $transactionItem->tube()->associate($tube);
+                $transactionItem->tubeTransaction()->associate($tubeTransaction);
+                $transactionItem->save();
+            }
+            if (!empty($errorBarcodes)) {
+                $errorCount = count($errorBarcodes);
+                return Response::errorData($errorBarcodes, "{$errorCount} tabung tidak dapat diproses");
+            }
+            DB::commit();
+        } catch (\Throwable $th) {
+            DB::rollBack();
+            return Response::internalError($th->getMessage());
+        }
+    }
+
     public function delete(Request $r, string $uid)
     {
         $user = $r->user();
@@ -252,6 +434,23 @@ class SupplierTransactionManagementController extends Controller
                 $transactionItem->tubeTransaction->delete();
             }
             $transaction->delete();
+            DB::commit();
+        } catch (\Throwable $th) {
+            DB::rollBack();
+            return Response::internalError($th->getMessage());
+        }
+    }
+
+    public function deleteItem(string $uid, string $tubeUid)
+    {
+        $transactionItem = SupplierTransactionItem::whereRelation('tube', 'uid', $tubeUid)
+        ->whereRelation('supplierTransaction', 'uid', $uid)
+        ->firstOrFail();
+        try {
+            // if ($transactionItem->tubeTransaction->is_past) {
+            //     return Response::error('Item tidak dapat dihapus');
+            // }
+            $transactionItem->tubeTransaction->delete();
             DB::commit();
         } catch (\Throwable $th) {
             DB::rollBack();
