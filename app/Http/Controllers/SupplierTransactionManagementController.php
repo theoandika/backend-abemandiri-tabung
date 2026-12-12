@@ -246,9 +246,9 @@ class SupplierTransactionManagementController extends Controller
         ->firstOrFail();
         try {
             foreach ($transaction->supplierTransactionItems as $transactionItem) {
-                if ($transactionItem->tubeTransaction->is_past) {
-                    return Response::error('Transaksi tidak dapat dihapus');
-                }
+                // if ($transactionItem->tubeTransaction->is_past) {
+                //     return Response::error('Transaksi tidak dapat dihapus');
+                // }
                 $transactionItem->tubeTransaction->delete();
             }
             $transaction->delete();

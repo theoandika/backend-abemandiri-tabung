@@ -468,9 +468,9 @@ class TransactionManagementController extends Controller
         ->firstOrFail();
         try {
             foreach ($transaction->transactionItems as $transactionItem) {
-                if ($transactionItem->tubeTransaction->is_past) {
-                    return Response::error('Transaksi tidak dapat dihapus');
-                }
+                // if ($transactionItem->tubeTransaction->is_past) {
+                //     return Response::error('Transaksi tidak dapat dihapus');
+                // }
                 $transactionItem->tubeTransaction->delete();
             }
             $transaction->delete();
@@ -487,9 +487,9 @@ class TransactionManagementController extends Controller
         ->whereRelation('transaction', 'uid', $uid)
         ->firstOrFail();
         try {
-            if ($transactionItem->tubeTransaction->is_past) {
-                return Response::error('Item tidak dapat dihapus');
-            }
+            // if ($transactionItem->tubeTransaction->is_past) {
+            //     return Response::error('Item tidak dapat dihapus');
+            // }
             $transactionItem->tubeTransaction->delete();
             DB::commit();
         } catch (\Throwable $th) {
