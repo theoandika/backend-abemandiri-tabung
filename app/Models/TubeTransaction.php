@@ -20,12 +20,16 @@ class TubeTransaction extends Model
                 $barcode = TubeBarcode::where('tube_id', $attr['tube_id'])
                     ->where('created_at', '<=', $attr['date'])
                     ->orderByDesc('created_at')
+                    ->orderByDesc('id')
                     ->first();
                 if ($barcode) {
                     return $barcode->barcode;
                 } else {
-                    $barcode = TubeBarcode::where('tube_id', $attr['tube_id'])->latest()->first()?->barcode ?? null;
-                    return $barcode;
+                    $barcode = TubeBarcode::where('tube_id', $attr['tube_id'])
+                        ->orderByDesc('created_at')
+                        ->orderByDesc('id')
+                        ->first();
+                    return $barcode->barcode ?? null;
                 }
             }
         );
@@ -47,7 +51,7 @@ class TubeTransaction extends Model
                         ->orderByDesc('created_at')
                         ->orderByDesc('id')
                         ->first();
-                    return $lastContentType->tubeContentType;
+                    return $lastContentType->tubeContentType ?? null;
                 }
             }
         );
