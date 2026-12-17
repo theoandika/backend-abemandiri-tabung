@@ -22,8 +22,8 @@ class TubeManagementController extends Controller
 {
     public function index(Request $r)
     {
-        $user = $r->user();
-        $sites = $user->userSites->pluck('site_id');
+        // $user = $r->user();
+        // $sites = $user->userSites->pluck('site_id');
         $r->validate([
             'search' => 'bail|nullable|string|max:50',
             'content' => 'bail|nullable|string',
@@ -40,18 +40,18 @@ class TubeManagementController extends Controller
                     ->orWhereRelation('latestTubeBarcode', 'barcode', 'like', '%'.$search.'%');
                 });
             })
-            ->when($user->level != 0, function ($q) use ($sites) {
-                $q->whereHas('latestTubeTransaction', function ($q) use ($sites) {
-                    $q->whereIn('site_id', $sites)
-                    ->where(function ($q) {
-                        $q->where(function ($q) {
-                            $q->where('transaction_type', 'out')
-                            ->whereNotNull('locationable_type');
-                        })
-                        ->orWhereIn('transaction_type', ['in', 'sell', 'return', 'refill', 'fixing']);
-                    });
-                });
-            })
+            // ->when($user->level != 0, function ($q) use ($sites) {
+            //     $q->whereHas('latestTubeTransaction', function ($q) use ($sites) {
+            //         $q->whereIn('site_id', $sites)
+            //         ->where(function ($q) {
+            //             $q->where(function ($q) {
+            //                 $q->where('transaction_type', 'out')
+            //                 ->whereNotNull('locationable_type');
+            //             })
+            //             ->orWhereIn('transaction_type', ['in', 'sell', 'return', 'refill', 'fixing']);
+            //         });
+            //     });
+            // })
             ->when($r->input('content'), function ($q, $content) {
                 $q->whereRelation('latestTubeContent.tubeContentType', 'uid', $content);
             })
@@ -94,23 +94,23 @@ class TubeManagementController extends Controller
 
     public function barcodeList(Request $r)
     {
-        $user = $r->user();
-        $sites = $user->userSites->pluck('site_id');
+        // $user = $r->user();
+        // $sites = $user->userSites->pluck('site_id');
 
         try {
             $tubes = Tube::withAggregate('latestTubeBarcode', 'barcode')
-            ->when($user->level != 0, function ($q) use ($sites) {
-                $q->whereHas('latestTubeTransaction', function ($q) use ($sites) {
-                    $q->whereIn('site_id', $sites)
-                    ->where(function ($q) {
-                        $q->where(function ($q) {
-                            $q->where('transaction_type', 'out')
-                            ->whereNotNull('locationable_type');
-                        })
-                        ->orWhereIn('transaction_type', ['in', 'sell', 'return', 'refill', 'fixing']);
-                    });
-                });
-            })
+            // ->when($user->level != 0, function ($q) use ($sites) {
+            //     $q->whereHas('latestTubeTransaction', function ($q) use ($sites) {
+            //         $q->whereIn('site_id', $sites)
+            //         ->where(function ($q) {
+            //             $q->where(function ($q) {
+            //                 $q->where('transaction_type', 'out')
+            //                 ->whereNotNull('locationable_type');
+            //             })
+            //             ->orWhereIn('transaction_type', ['in', 'sell', 'return', 'refill', 'fixing']);
+            //         });
+            //     });
+            // })
             ->whereHas('latestTubeBarcode')
             ->orderBy('latest_tube_barcode_barcode')
             ->get()->pluck('latest_tube_barcode_barcode');
@@ -122,23 +122,23 @@ class TubeManagementController extends Controller
 
     public function numberList(Request $r)
     {
-        $user = $r->user();
-        $sites = $user->userSites->pluck('site_id');
+        // $user = $r->user();
+        // $sites = $user->userSites->pluck('site_id');
 
         try {
             $tubes = Tube::withAggregate('latestTubeBarcode', 'barcode')
-            ->when($user->level != 0, function ($q) use ($sites) {
-                $q->whereHas('latestTubeTransaction', function ($q) use ($sites) {
-                    $q->whereIn('site_id', $sites)
-                    ->where(function ($q) {
-                        $q->where(function ($q) {
-                            $q->where('transaction_type', 'out')
-                            ->whereNotNull('locationable_type');
-                        })
-                        ->orWhereIn('transaction_type', ['in', 'sell', 'return', 'refill', 'fixing']);
-                    });
-                });
-            })
+            // ->when($user->level != 0, function ($q) use ($sites) {
+            //     $q->whereHas('latestTubeTransaction', function ($q) use ($sites) {
+            //         $q->whereIn('site_id', $sites)
+            //         ->where(function ($q) {
+            //             $q->where(function ($q) {
+            //                 $q->where('transaction_type', 'out')
+            //                 ->whereNotNull('locationable_type');
+            //             })
+            //             ->orWhereIn('transaction_type', ['in', 'sell', 'return', 'refill', 'fixing']);
+            //         });
+            //     });
+            // })
             ->whereHas('latestTubeBarcode')
             ->orderBy('number')
             ->get();
@@ -150,21 +150,21 @@ class TubeManagementController extends Controller
 
     public function detail(Request $r, string $uid)
     {
-        $user = $r->user();
-        $sites = $user->userSites->pluck('site_id');
+        // $user = $r->user();
+        // $sites = $user->userSites->pluck('site_id');
         $tube = Tube::where('uid', $uid)
-        ->when($user->level != 0, function ($q) use ($sites) {
-            $q->whereHas('latestTubeTransaction', function ($q) use ($sites) {
-                $q->whereIn('site_id', $sites)
-                ->where(function ($q) {
-                    $q->where(function ($q) {
-                        $q->where('transaction_type', 'out')
-                        ->whereNotNull('locationable_type');
-                    })
-                    ->orWhereIn('transaction_type', ['in', 'sell', 'return', 'refill', 'fixing']);
-                });
-            });
-        })
+        // ->when($user->level != 0, function ($q) use ($sites) {
+        //     $q->whereHas('latestTubeTransaction', function ($q) use ($sites) {
+        //         $q->whereIn('site_id', $sites)
+        //         ->where(function ($q) {
+        //             $q->where(function ($q) {
+        //                 $q->where('transaction_type', 'out')
+        //                 ->whereNotNull('locationable_type');
+        //             })
+        //             ->orWhereIn('transaction_type', ['in', 'sell', 'return', 'refill', 'fixing']);
+        //         });
+        //     });
+        // })
         ->firstOrFail();
         return new DetailTubeResource($tube);
     }
@@ -237,21 +237,21 @@ class TubeManagementController extends Controller
 
     public function update(Request $r, string $uid)
     {
-        $user = $r->user();
-        $sites = $user->userSites->pluck('site_id');
+        // $user = $r->user();
+        // $sites = $user->userSites->pluck('site_id');
         $tube = Tube::where('uid', $uid)
-        ->when($user->level != 0, function ($q) use ($sites) {
-            $q->whereHas('latestTubeTransaction', function ($q) use ($sites) {
-                $q->whereIn('site_id', $sites)
-                ->where(function ($q) {
-                    $q->where(function ($q) {
-                        $q->where('transaction_type', 'out')
-                        ->whereNotNull('locationable_type');
-                    })
-                    ->orWhereIn('transaction_type', ['in', 'sell', 'return', 'refill', 'fixing']);
-                });
-            });
-        })
+        // ->when($user->level != 0, function ($q) use ($sites) {
+        //     $q->whereHas('latestTubeTransaction', function ($q) use ($sites) {
+        //         $q->whereIn('site_id', $sites)
+        //         ->where(function ($q) {
+        //             $q->where(function ($q) {
+        //                 $q->where('transaction_type', 'out')
+        //                 ->whereNotNull('locationable_type');
+        //             })
+        //             ->orWhereIn('transaction_type', ['in', 'sell', 'return', 'refill', 'fixing']);
+        //         });
+        //     });
+        // })
         ->firstOrFail();
         $r->validate([
             'number' => 'bail|required|string|unique:tubes,number,'.$tube->id.'|max:50',
@@ -348,21 +348,21 @@ class TubeManagementController extends Controller
 
     public function activate(Request $r, string $uid)
     {
-        $user = $r->user();
-        $sites = $user->userSites->pluck('site_id');
+        // $user = $r->user();
+        // $sites = $user->userSites->pluck('site_id');
         $tube = Tube::where('uid', $uid)
-        ->when($user->level != 0, function ($q) use ($sites) {
-            $q->whereHas('latestTubeTransaction', function ($q) use ($sites) {
-                $q->whereIn('site_id', $sites)
-                ->where(function ($q) {
-                    $q->where(function ($q) {
-                        $q->where('transaction_type', 'out')
-                        ->whereNotNull('locationable_type');
-                    })
-                    ->orWhereIn('transaction_type', ['in', 'sell', 'return', 'refill', 'fixing']);
-                });
-            });
-        })
+        // ->when($user->level != 0, function ($q) use ($sites) {
+        //     $q->whereHas('latestTubeTransaction', function ($q) use ($sites) {
+        //         $q->whereIn('site_id', $sites)
+        //         ->where(function ($q) {
+        //             $q->where(function ($q) {
+        //                 $q->where('transaction_type', 'out')
+        //                 ->whereNotNull('locationable_type');
+        //             })
+        //             ->orWhereIn('transaction_type', ['in', 'sell', 'return', 'refill', 'fixing']);
+        //         });
+        //     });
+        // })
         ->firstOrFail();
         DB::beginTransaction();
         try {
@@ -378,21 +378,21 @@ class TubeManagementController extends Controller
 
     public function deactivate(Request $r, string $uid)
     {
-        $user = $r->user();
-        $sites = $user->userSites->pluck('site_id');
+        // $user = $r->user();
+        // $sites = $user->userSites->pluck('site_id');
         $tube = Tube::where('uid', $uid)
-        ->when($user->level != 0, function ($q) use ($sites) {
-            $q->whereHas('latestTubeTransaction', function ($q) use ($sites) {
-                $q->whereIn('site_id', $sites)
-                ->where(function ($q) {
-                    $q->where(function ($q) {
-                        $q->where('transaction_type', 'out')
-                        ->whereNotNull('locationable_type');
-                    })
-                    ->orWhereIn('transaction_type', ['in', 'sell', 'return', 'refill', 'fixing']);
-                });
-            });
-        })
+        // ->when($user->level != 0, function ($q) use ($sites) {
+        //     $q->whereHas('latestTubeTransaction', function ($q) use ($sites) {
+        //         $q->whereIn('site_id', $sites)
+        //         ->where(function ($q) {
+        //             $q->where(function ($q) {
+        //                 $q->where('transaction_type', 'out')
+        //                 ->whereNotNull('locationable_type');
+        //             })
+        //             ->orWhereIn('transaction_type', ['in', 'sell', 'return', 'refill', 'fixing']);
+        //         });
+        //     });
+        // })
         ->firstOrFail();
         DB::beginTransaction();
         try {
@@ -408,21 +408,21 @@ class TubeManagementController extends Controller
 
     public function delete(Request $r, string $uid)
     {
-        $user = $r->user();
-        $sites = $user->userSites->pluck('site_id');
+        // $user = $r->user();
+        // $sites = $user->userSites->pluck('site_id');
         $tube = Tube::where('uid', $uid)
-        ->when($user->level != 0, function ($q) use ($sites) {
-            $q->whereHas('latestTubeTransaction', function ($q) use ($sites) {
-                $q->whereIn('site_id', $sites)
-                ->where(function ($q) {
-                    $q->where(function ($q) {
-                        $q->where('transaction_type', 'out')
-                        ->whereNotNull('locationable_type');
-                    })
-                    ->orWhereIn('transaction_type', ['in', 'sell', 'return', 'refill', 'fixing']);
-                });
-            });
-        })
+        // ->when($user->level != 0, function ($q) use ($sites) {
+        //     $q->whereHas('latestTubeTransaction', function ($q) use ($sites) {
+        //         $q->whereIn('site_id', $sites)
+        //         ->where(function ($q) {
+        //             $q->where(function ($q) {
+        //                 $q->where('transaction_type', 'out')
+        //                 ->whereNotNull('locationable_type');
+        //             })
+        //             ->orWhereIn('transaction_type', ['in', 'sell', 'return', 'refill', 'fixing']);
+        //         });
+        //     });
+        // })
         ->firstOrFail();
         DB::beginTransaction();
         try {
@@ -440,8 +440,8 @@ class TubeManagementController extends Controller
 
     public function export(Request $r)
     {
-        $user = $r->user();
-        $sites = $user->userSites->pluck('site_id');
+        // $user = $r->user();
+        // $sites = $user->userSites->pluck('site_id');
         $r->validate([
             'search' => 'bail|nullable|string|max:50',
             'content' => 'bail|nullable|string',
@@ -457,18 +457,18 @@ class TubeManagementController extends Controller
                     ->orWhereRelation('latestTubeBarcode', 'barcode', 'like', '%'.$search.'%');
                 });
             })
-            ->when($user->level != 0, function ($q) use ($sites) {
-                $q->whereHas('latestTubeTransaction', function ($q) use ($sites) {
-                    $q->whereIn('site_id', $sites)
-                    ->where(function ($q) {
-                        $q->where(function ($q) {
-                            $q->where('transaction_type', 'out')
-                            ->whereNotNull('locationable_type');
-                        })
-                        ->orWhereIn('transaction_type', ['in', 'sell', 'return', 'refill', 'fixing']);
-                    });
-                });
-            })
+            // ->when($user->level != 0, function ($q) use ($sites) {
+            //     $q->whereHas('latestTubeTransaction', function ($q) use ($sites) {
+            //         $q->whereIn('site_id', $sites)
+            //         ->where(function ($q) {
+            //             $q->where(function ($q) {
+            //                 $q->where('transaction_type', 'out')
+            //                 ->whereNotNull('locationable_type');
+            //             })
+            //             ->orWhereIn('transaction_type', ['in', 'sell', 'return', 'refill', 'fixing']);
+            //         });
+            //     });
+            // })
             ->when($r->input('content'), function ($q, $content) {
                 $q->whereRelation('latestTubeContent.tubeContentType', 'uid', $content);
             })
