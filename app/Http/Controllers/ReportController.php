@@ -36,13 +36,13 @@ class ReportController extends Controller
                 'tube',
                 'site',
             ])
-            ->when($user->level != 0, function ($q) use ($sites) {
-                $q->where(function ($q) use ($sites) {
-                    $q->whereIn('site_id', $sites)
-                    ->whereNot('transaction_type', 'out')
-                    ->whereNotNull('locationable_type');
-                });
-            })
+            // ->when($user->level != 0, function ($q) use ($sites) {
+            //     $q->where(function ($q) use ($sites) {
+            //         $q->whereIn('site_id', $sites)
+            //         ->whereNot('transaction_type', 'out')
+            //         ->whereNotNull('locationable_type');
+            //     });
+            // })
             ->when($r->input('search'), function ($q, $search) {
                 $keyword = "%{$search}%";
                 $q->where(function ($q) use ($keyword) {
