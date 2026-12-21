@@ -20,7 +20,8 @@ class ReportController extends Controller
         $sites = $user->userSites->pluck('site_id');
         $r->validate([
             'search' => 'bail|nullable|string|max:50',
-            'date' => 'bail|nullable|date_format:Y-m-d',
+            'date_start' => 'bail|nullable|date_format:Y-m-d',
+            'date_end' => 'bail|nullable|date_format:Y-m-d',
             'site' => 'bail|nullable|string',
             'content' => 'bail|nullable|string',
             'transaction_type' => 'bail|nullable|string',
@@ -149,8 +150,15 @@ class ReportController extends Controller
                     )
                 ", [$content]);
             })
-            ->when($r->input('date'), function ($q, $date) {
-                $q->whereDate('date', $date);
+            ->when($r->filled('date_start') && $r->filled('date_end'), function ($q) use ($r) {
+                $q->whereDate('date', '>=', $r->input('date_start'))
+                  ->whereDate('date', '<=', $r->input('date_end'));
+            })
+            ->when($r->filled('date_start') && !$r->filled('date_end'), function ($q) use ($r) {
+                $q->whereDate('date', $r->input('date_start'));
+            })
+            ->when($r->filled('date_end') && !$r->filled('date_start'), function ($q) use ($r) {
+                $q->whereDate('date', $r->input('date_end'));
             })
             ->when($r->input('site'), function ($q, $site) {
                 $q->whereIn('site_id', function ($sub) use ($site) {
@@ -222,7 +230,8 @@ class ReportController extends Controller
         $sites = $user->userSites->pluck('site_id');
         $r->validate([
             'search' => 'bail|nullable|string|max:50',
-            'date' => 'bail|nullable|date_format:Y-m-d',
+            'date_start' => 'bail|nullable|date_format:Y-m-d',
+            'date_end' => 'bail|nullable|date_format:Y-m-d',
             'site' => 'bail|nullable|string',
             'content' => 'bail|nullable|string',
             'type' => 'bail|nullable|string',
@@ -341,9 +350,20 @@ class ReportController extends Controller
                     });
                 });
             })
-            ->when($r->input('date'), function ($q, $date) {
-                $q->whereHas('stockOpname', function ($q) use ($date) {
-                    $q->whereDate('date', $date);
+            ->when($r->filled('date_start') && $r->filled('date_end'), function ($q) use ($r) {
+                $q->whereHas('stockOpname', function ($q) use ($r) {
+                    $q->whereDate('date', '>=', $r->input('date_start'))
+                    ->whereDate('date', '<=', $r->input('date_end'));
+                });
+            })
+            ->when($r->filled('date_start') && !$r->filled('date_end'), function ($q) use ($r) {
+                $q->whereHas('stockOpname', function ($q) use ($r) {
+                    $q->whereDate('date', $r->input('date_start'));
+                });
+            })
+            ->when($r->filled('date_end') && !$r->filled('date_start'), function ($q) use ($r) {
+                $q->whereHas('stockOpname', function ($q) use ($r) {
+                    $q->whereDate('date', $r->input('date_end'));
                 });
             })
             ->when($r->input('site'), function ($q, $site) {
@@ -476,7 +496,8 @@ class ReportController extends Controller
         $sites = $user->userSites->pluck('site_id');
         $r->validate([
             'search' => 'bail|nullable|string|max:50',
-            'date' => 'bail|nullable|date_format:Y-m-d',
+            'date_start' => 'bail|nullable|date_format:Y-m-d',
+            'date_end' => 'bail|nullable|date_format:Y-m-d',
             'site' => 'bail|nullable|string',
             'content' => 'bail|nullable|string',
             'transaction_type' => 'bail|nullable|string',
@@ -774,8 +795,15 @@ class ReportController extends Controller
             })
 
             // Filter tanggal
-            ->when($r->input('date'), function ($q, $date) {
-                $q->whereDate('tt.date', $date);
+            ->when($r->filled('date_start') && $r->filled('date_end'), function ($q) use ($r) {
+                $q->whereDate('tt.date', '>=', $r->input('date_start'))
+                  ->whereDate('tt.date', '<=', $r->input('date_end'));
+            })
+            ->when($r->filled('date_start') && !$r->filled('date_end'), function ($q) use ($r) {
+                $q->whereDate('tt.date', $r->input('date_start'));
+            })
+            ->when($r->filled('date_end') && !$r->filled('date_start'), function ($q) use ($r) {
+                $q->whereDate('tt.date', $r->input('date_end'));
             })
 
             // Filter site UID
@@ -847,7 +875,8 @@ class ReportController extends Controller
         $sites = $user->userSites->pluck('site_id');
         $r->validate([
             'search' => 'bail|nullable|string|max:50',
-            'date' => 'bail|nullable|date_format:Y-m-d',
+            'date_start' => 'bail|nullable|date_format:Y-m-d',
+            'date_end' => 'bail|nullable|date_format:Y-m-d',
             'site' => 'bail|nullable|string',
             'content' => 'bail|nullable|string',
             'type' => 'bail|nullable|string',
@@ -1095,8 +1124,15 @@ class ReportController extends Controller
             })
 
             // Filter tanggal
-            ->when($r->input('date'), function ($q, $date) {
-                $q->whereDate('so.date', $date);
+            ->when($r->filled('date_start') && $r->filled('date_end'), function ($q) use ($r) {
+                $q->whereDate('so.date', '>=', $r->input('date_start'))
+                  ->whereDate('so.date', '<=', $r->input('date_end'));
+            })
+            ->when($r->filled('date_start') && !$r->filled('date_end'), function ($q) use ($r) {
+                $q->whereDate('so.date', $r->input('date_start'));
+            })
+            ->when($r->filled('date_end') && !$r->filled('date_start'), function ($q) use ($r) {
+                $q->whereDate('so.date', $r->input('date_end'));
             })
 
             // Filter site

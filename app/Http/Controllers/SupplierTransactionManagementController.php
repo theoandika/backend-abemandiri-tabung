@@ -22,7 +22,8 @@ class SupplierTransactionManagementController extends Controller
         $sites = $user->userSites->pluck('site_id');
         $r->validate([
             'search' => 'bail|nullable|string|max:50',
-            'date' => 'bail|nullable|date_format:Y-m-d',
+            'date_start' => 'bail|nullable|date_format:Y-m-d',
+            'date_end' => 'bail|nullable|date_format:Y-m-d',
             'site' => 'bail|nullable|string',
             'supplier' => 'bail|nullable|string',
             'refill_or_fix' => 'bail|nullable|string',
@@ -47,8 +48,15 @@ class SupplierTransactionManagementController extends Controller
             ->when($user->level != 0, function ($q) use ($sites) {
                 $q->whereIn('site_id', $sites);
             })
-            ->when($r->input('date'), function ($q, $date) {
-                $q->whereDate('date', $date);
+            ->when($r->filled('date_start') && $r->filled('date_end'), function ($q) use ($r) {
+                $q->whereDate('date', '>=', $r->input('date_start'))
+                  ->whereDate('date', '<=', $r->input('date_end'));
+            })
+            ->when($r->filled('date_start') && !$r->filled('date_end'), function ($q) use ($r) {
+                $q->whereDate('date', $r->input('date_start'));
+            })
+            ->when($r->filled('date_end') && !$r->filled('date_start'), function ($q) use ($r) {
+                $q->whereDate('date', $r->input('date_end'));
             })
             ->when($r->input('site'), function ($q, $site) {
                 $q->whereRelation('site', 'uid', $site);
@@ -464,7 +472,8 @@ class SupplierTransactionManagementController extends Controller
         $sites = $user->userSites->pluck('site_id');
         $r->validate([
             'search' => 'bail|nullable|string|max:50',
-            'date' => 'bail|nullable|date_format:Y-m-d',
+            'date_start' => 'bail|nullable|date_format:Y-m-d',
+            'date_end' => 'bail|nullable|date_format:Y-m-d',
             'site' => 'bail|nullable|string',
             'supplier' => 'bail|nullable|string',
             'refill_or_fix' => 'bail|nullable|string',
@@ -502,8 +511,15 @@ class SupplierTransactionManagementController extends Controller
             ->when($user->level != 0, function ($q) use ($sites) {
                 $q->whereIn('t.site_id', $sites);
             })
-            ->when($r->input('date'), function ($q, $date) {
-                $q->whereDate('t.date', $date);
+            ->when($r->filled('date_start') && $r->filled('date_end'), function ($q) use ($r) {
+                $q->whereDate('t.date', '>=', $r->input('date_start'))
+                  ->whereDate('t.date', '<=', $r->input('date_end'));
+            })
+            ->when($r->filled('date_start') && !$r->filled('date_end'), function ($q) use ($r) {
+                $q->whereDate('t.date', $r->input('date_start'));
+            })
+            ->when($r->filled('date_end') && !$r->filled('date_start'), function ($q) use ($r) {
+                $q->whereDate('t.date', $r->input('date_end'));
             })
             ->when($r->input('site'), function ($q, $site) {
                 $q->where('s.uid', $site);
