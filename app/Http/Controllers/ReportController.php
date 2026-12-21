@@ -463,19 +463,20 @@ class ReportController extends Controller
         ]);
 
         try {
-            $tube = Tube::when($user->level != 0, function ($q) use ($sites) {
-                $q->whereHas('latestTubeTransaction', function ($q) use ($sites) {
-                    $q->whereIn('site_id', $sites)
-                    ->where(function ($q) {
-                        $q->where(function ($q) {
-                            $q->where('transaction_type', 'out')
-                            ->whereNotNull('locationable_type');
-                        })
-                        ->orWhereIn('transaction_type', ['in', 'sell', 'return', 'refill', 'fixing']);
-                    });
-                });
-            })
-            ->whereHas('latestTubeBarcode', function ($q) use ($r) {
+            $tube = Tube::
+            // when($user->level != 0, function ($q) use ($sites) {
+            //     $q->whereHas('latestTubeTransaction', function ($q) use ($sites) {
+            //         $q->whereIn('site_id', $sites)
+            //         ->where(function ($q) {
+            //             $q->where(function ($q) {
+            //                 $q->where('transaction_type', 'out')
+            //                 ->whereNotNull('locationable_type');
+            //             })
+            //             ->orWhereIn('transaction_type', ['in', 'sell', 'return', 'refill', 'fixing']);
+            //         });
+            //     });
+            // })
+            whereHas('latestTubeBarcode', function ($q) use ($r) {
                 $q->where('barcode', $r->input('barcode'));
             })->first();
             if (!$tube) {
